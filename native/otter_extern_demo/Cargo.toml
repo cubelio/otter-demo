@@ -1,0 +1,14 @@
+[package]
+name = "otter_extern_demo"
+version = "0.1.0"
+edition = "2021"
+
+# Own workspace root so this crate is never pulled into a parent workspace.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# The published crate from crates.io — NOT a path dependency.
+otter-nif = "0.3"

@@ -1,0 +1,4 @@
+/_build/
+/priv/*.so
+native/otter_extern_demo/target/
+rebar3.crashdump
