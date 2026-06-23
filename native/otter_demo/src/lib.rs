@@ -10,6 +10,14 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use otter::resource::{make_resource, Resource, ResourceArc};
 use otter::types::{Atom, CallEnv};
 
+// `ok`, `even`, `odd` are interned once at NIF load and used via `atom![...]`.
+otter::init!(
+    "otter_demo__nif",
+    [add, sum, shout, parity, counter_new, counter_inc, counter_get],
+    atoms = [ok, even, odd],
+    resources = [Counter]
+);
+
 // --- 1. native Rust type decode/encode ---------------------------------------
 
 /// `i64` arguments decode directly; the `i64` return encodes back. No term types.
@@ -71,11 +79,3 @@ fn parity(_env: CallEnv, n: i64) -> Atom {
         otter::atom![odd]
     }
 }
-
-// `ok`, `even`, `odd` are interned once at NIF load and used via `atom![...]`.
-otter::init!(
-    "oed",
-    [add, sum, shout, parity, counter_new, counter_inc, counter_get],
-    atoms = [ok, even, odd],
-    resources = [Counter]
-);

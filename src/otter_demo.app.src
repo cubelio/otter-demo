@@ -1,0 +1,7 @@
+{application, otter_demo,
+ [{description, "Demo: otter-nif (crates.io) wired with the rebar3_otter plugin (hex.pm)"},
+  {vsn, "0.1.0"},
+  {registered, []},
+  {applications, [kernel, stdlib]},
+  {env, []},
+  {modules, []}]}.

@@ -1,9 +1,11 @@
-# otter_extern_demo
+# otter_demo
 
-A minimal Erlang app whose NIF is written in Rust against the **published
-`otter-nif` crate from crates.io** (`otter-nif = "0.3"`). It deliberately does
-**not** use the `rebar3_otter` plugin — the native-build step is done by hand so
-the full wiring is visible.
+A minimal Erlang app whose NIF is written in Rust, consuming **both halves of
+otter from the public registries**:
+
+- the **`otter-nif` crate from crates.io** (`otter-nif = "0.3"`), and
+- the **`rebar3_otter` plugin from hex.pm**, which builds the Rust crate and
+  stages the shared library — no hand-written build step.
 
 ## What it demonstrates
 
@@ -17,24 +19,25 @@ the full wiring is visible.
 
 ## Layout
 
-    build.sh                          cargo build + stage .so into priv/
-    rebar.config                      Erlang only — no plugin, no hooks
-    native/otter_extern_demo/         the Rust cdylib (otter-nif from crates.io)
-    src/oed.erl                       NIF stubs + -on_load
-    test/oed_test.erl                 EUnit
+    rebar.config                  plugins + provider_hooks + otter_crates
+    native/otter_demo/            the Rust cdylib (otter-nif from crates.io)
+    src/otter_demo__nif.erl       NIF stubs + -on_load
+    test/otter_demo__nif_test.erl EUnit
 
-## The manual wiring (what the plugin normally does)
+## How the wiring works
 
-1. `cargo build --release` produces `libotter_extern_demo.so`.
-2. `build.sh` copies it to `priv/otter_extern_demo.so`.
-3. `oed:on_load/0` calls
-   `erlang:load_nif(filename:join(code:priv_dir(otter_extern_demo), "otter_extern_demo"), 0)`.
-4. `init!("oed", ...)` registers the NIFs under Erlang module `oed`.
+1. `{plugins, [rebar3_otter]}` pulls the plugin from hex.pm.
+2. The `pre`-`compile` hook runs `cargo build --release` on the crate listed in
+   `otter_crates` and installs `libotter_demo.so` to `priv/native/otter_demo.so`.
+3. `otter_demo__nif:on_load/0` calls
+   `erlang:load_nif(filename:join(code:priv_dir(otter_demo), "native/otter_demo"), 0)`.
+4. `init!("otter_demo__nif", ...)` registers the NIFs under Erlang module
+   `otter_demo__nif`.
 
 ## Build & test
 
-    ./build.sh            # build native lib, stage into priv/  (needs network: pulls otter-nif 0.3)
-    rebar3 eunit          # compile Erlang, run tests  (rebar3 never touches Rust)
+    rebar3 compile        # plugin builds the Rust crate + stages the .so
+    rebar3 eunit          # compile Erlang, run tests
 
 Requires a Rust toolchain and an OTP install (tested on OTP 27):
 
